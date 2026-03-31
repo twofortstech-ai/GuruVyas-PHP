@@ -1,0 +1,98 @@
+{
+  "theme": "light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "design_philosophy": "Professional Academic Elite. A commanding, trust-inspiring, and structurally flawless marketing site for an elite coaching academy. Uses high-contrast typography and pure whitespace, accented strictly with Cobalt Blue to direct action and draw focus. Every section should feel like an Ivy League prospectus modernized for 2026.",
+  "typography": {
+    "heading_font": "Montserrat",
+    "body_font": "Merriweather",
+    "h1": "text-5xl sm:text-6xl tracking-tighter font-black text-[#1A1A1A] leading-tight",
+    "h2": "text-3xl sm:text-4xl tracking-tight font-bold text-[#1A1A1A]",
+    "h3": "text-xl sm:text-2xl tracking-tight font-semibold text-[#1A1A1A]",
+    "h4": "text-lg font-medium tracking-wide uppercase text-[#005EAA]",
+    "body_large": "text-lg sm:text-xl font-serif text-[#475569] leading-relaxed",
+    "body": "text-base font-serif text-[#475569] leading-relaxed",
+    "small_accent": "text-sm tracking-[0.2em] uppercase font-sans font-bold text-[#005EAA]"
+  },
+  "colors": {
+    "primary": "#005EAA",
+    "primary_hover": "#004B87",
+    "secondary": "#FFFFFF",
+    "background": "#FFFFFF",
+    "surface": "#F8FAFC",
+    "surface_alt": "#F1F5F9",
+    "text_main": "#1A1A1A",
+    "text_muted": "#475569",
+    "border": "#E2E8F0"
+  },
+  "spacing_and_layout": {
+    "section_padding": "py-20 sm:py-32 px-6 sm:px-12",
+    "container": "max-w-7xl mx-auto",
+    "grid_gap": "gap-8 sm:gap-12 lg:gap-16",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-min",
+    "border_radius": "rounded-none sm:rounded-sm",
+    "shadows": {
+      "soft": "shadow-sm",
+      "glow": "shadow-[0_0_20px_rgba(0,94,170,0.3)]",
+      "card": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+    }
+  },
+  "surfaces": {
+    "header": "backdrop-blur-xl bg-white/90 border-b border-[#E2E8F0]/50 z-50 transition-all",
+    "card": "bg-white border border-[#E2E8F0] p-8 sm:p-12 relative overflow-hidden group hover:border-[#005EAA]/30 transition-colors duration-300",
+    "card_watermarked": "bg-white border border-[#E2E8F0] p-8 relative overflow-hidden",
+    "cta_section": "bg-[#1A1A1A] text-white relative overflow-hidden"
+  },
+  "components": {
+    "button_primary": "bg-[#005EAA] text-white font-sans font-semibold tracking-wide px-8 py-4 rounded-sm hover:bg-[#004B87] hover:shadow-[0_0_20px_rgba(0,94,170,0.4)] transition-all duration-300",
+    "button_secondary": "bg-transparent text-[#1A1A1A] font-sans font-semibold border-2 border-[#1A1A1A] px-8 py-4 rounded-sm hover:bg-[#1A1A1A] hover:text-white transition-all duration-300",
+    "trust_badge": "flex items-center space-x-3 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all",
+    "nav_link": "font-sans font-medium text-sm text-[#1A1A1A] hover:text-[#005EAA] transition-colors",
+    "whatsapp_float": "fixed bottom-8 right-8 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 hover:shadow-[0_0_20px_rgba(37,211,102,0.5)] z-50 transition-all duration-300 cursor-pointer"
+  },
+  "media": {
+    "logo": {
+      "url": "https://customer-assets.emergentagent.com/job_guru-shishya-digital/artifacts/90oioul1_Untitled-1.png",
+      "description": "Guru Vyas Academy Brand Logo"
+    },
+    "hero_background": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/2cb50441-fd65-4750-887b-4b6f68ffdab7/images/ffa33a4acd97e794445f8fb63d328a93e429eb330cf9084de3d987a38b8552f6.png",
+      "description": "Modern elite coaching institute classroom. Use in hero section or about us section."
+    },
+    "watermark_pattern": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/2cb50441-fd65-4750-887b-4b6f68ffdab7/images/cc61e2f2c119632668d644fa0a6502765658351f683cab51fcdd26bd762e79d8.png",
+      "description": "Subtle white and light gray background pattern with open book and arched motif. Use as absolute positioned background image with opacity-30 inside program cards and feature sections."
+    },
+    "academic_icons_3d": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/2cb50441-fd65-4750-887b-4b6f68ffdab7/images/d1e1b22d5e38a5cec4599b16caacb2b9617b38e50e1b3dcdb9908c35527558a4.png",
+      "description": "3D elegant educational icons. Can be used in 'Why Choose Us' or 'Concept Clarity' feature grid."
+    },
+    "mentorship_photo": {
+      "url": "https://images.unsplash.com/photo-1758685733907-42e9651721f5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHw0fHx0ZWFjaGVyJTIwbWVudG9yaW5nJTIwc3R1ZGVudCUyMGNsYXNzcm9vbXxlbnwwfHx8fDE3NzQ5NDY0ODh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Teacher mentoring student. Ideal for the About Us or Faculty Profile sections."
+    },
+    "students_studying_1": {
+      "url": "https://images.pexels.com/photos/18012463/pexels-photo-18012463.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Indian school boys in uniform studying. Good for School Section (VII-X) page."
+    },
+    "students_studying_2": {
+      "url": "https://images.pexels.com/photos/18012459/pexels-photo-18012459.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Indian children concentrating on studies. Good for Junior College or Degree College sections."
+    }
+  },
+  "motion_and_interaction": {
+    "hover_states": "Buttons use transform-y shift (-translate-y-1) and drop a sharp glowing shadow. Links use a subtle width-expanding underline.",
+    "page_transitions": "Fade-in with slight upward transform (framer-motion).",
+    "scrolling": "Smooth scrolling required for anchor links."
+  },
+  "instructions_to_main_agent": [
+    "Ensure all 10 pages requested (Home, About Us, School Section, Junior College Science, Junior College Commerce, Degree College, NIOS Support, Faculty Profile, Blog & Resources, Contact Us) have their routing and basic layout shells created.",
+    "Use Shadcn UI for standard inputs and forms, especially the Lead Generation form.",
+    "Implement the 'Open Book and Arched motif' by using the `watermark_pattern` media URL as an absolute-positioned, low-opacity (e.g. `opacity-10`) background image inside section containers or Shadcn cards.",
+    "The hero section should loudly display 'Mastery Begins Here'. Use a split layout or overlay design with `elite_classroom_hero` as the visual hook.",
+    "Include a 'Trust Bar' right below the hero with text/logos for CBSE, ICSE, MSBSHSE.",
+    "For the Floating WhatsApp icon, stick it to the bottom-right corner with a high z-index and pulse animation.",
+    "Embed Google Maps in the Contact Us page pointing to 'Vashi, Navi Mumbai'.",
+    "Integrate local SEO keywords naturally in headers and body text (e.g., 'Best Coaching Classes in Vashi', 'Navi Mumbai Education Academy').",
+    "Ensure that you add `data-testid` to all interactive elements."
+  ]
+}
