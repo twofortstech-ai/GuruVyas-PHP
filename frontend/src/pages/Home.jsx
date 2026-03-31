@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { ArrowRight, BookOpen, Users, Award, GraduationCap, Clock, CheckCircle, Target, Lightbulb } from 'lucide-react';
+import { Testimonials } from '../components/Testimonials';
 
 const HERO_BG = "https://static.prod-images.emergentagent.com/jobs/2cb50441-fd65-4750-887b-4b6f68ffdab7/images/ffa33a4acd97e794445f8fb63d328a93e429eb330cf9084de3d987a38b8552f6.png";
 const STUDENTS_IMG = "https://images.pexels.com/photos/18012463/pexels-photo-18012463.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940";
@@ -257,6 +258,9 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Testimonials Section */}
+      <Testimonials />
 
       {/* CTA Section */}
       <section className="py-20 sm:py-32 bg-[#1A1A1A] relative overflow-hidden" data-testid="cta-section">

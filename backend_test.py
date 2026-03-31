@@ -26,6 +26,8 @@ class GuruVyasAPITester:
                 response = requests.get(url, headers=headers, timeout=10)
             elif method == 'POST':
                 response = requests.post(url, json=data, headers=headers, timeout=10)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=headers, timeout=10)
 
             success = response.status_code == expected_status
             if success:
@@ -122,6 +124,88 @@ class GuruVyasAPITester:
         
         return success and success2
 
+    def test_get_testimonials(self):
+        """Test getting testimonials"""
+        success, response = self.run_test("Get Testimonials", "GET", "testimonials", 200)
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} testimonials")
+            if len(response) >= 6:
+                print(f"   ✅ Expected 6 testimonials, found {len(response)}")
+            else:
+                print(f"   ⚠️  Expected 6 testimonials, found {len(response)}")
+            
+            if len(response) > 0:
+                testimonial = response[0]
+                required_fields = ['id', 'name', 'grade', 'rating', 'text', 'year', 'image_url']
+                missing_fields = [field for field in required_fields if field not in testimonial]
+                if missing_fields:
+                    print(f"   ⚠️  Missing fields in testimonial: {missing_fields}")
+                else:
+                    print(f"   ✅ Testimonial structure looks good")
+                    print(f"   Sample: {testimonial['name']} - {testimonial['grade']} - {testimonial['rating']} stars")
+        return success, response
+
+    def test_admin_login(self):
+        """Test admin login functionality"""
+        # Test with correct password
+        login_data = {"password": "guruvyas2024"}
+        success, response = self.run_test("Admin Login (Correct Password)", "POST", "admin/login", 200, login_data)
+        
+        admin_token = None
+        if success and response.get('success'):
+            admin_token = response.get('token')
+            print(f"   ✅ Login successful, token received: {admin_token[:10]}...")
+        else:
+            print(f"   ❌ Login failed: {response.get('message', 'Unknown error')}")
+        
+        # Test with incorrect password
+        wrong_login_data = {"password": "wrongpassword"}
+        success2, response2 = self.run_test("Admin Login (Wrong Password)", "POST", "admin/login", 200, wrong_login_data)
+        
+        if success2 and not response2.get('success'):
+            print(f"   ✅ Correctly rejected wrong password")
+        else:
+            print(f"   ⚠️  Should have rejected wrong password")
+        
+        return success and success2, admin_token
+
+    def test_admin_leads_endpoints(self, admin_token):
+        """Test admin leads endpoints"""
+        if not admin_token:
+            print("   ❌ No admin token available, skipping leads tests")
+            return False
+        
+        headers = {
+            'Content-Type': 'application/json',
+            'X-Admin-Token': admin_token
+        }
+        
+        # Test getting leads with valid token
+        success1, response1 = self.run_test("Get Admin Leads (Valid Token)", "GET", "admin/leads", 200, headers=headers)
+        
+        if success1 and isinstance(response1, list):
+            print(f"   Found {len(response1)} leads")
+            if len(response1) > 0:
+                lead = response1[0]
+                required_fields = ['id', 'name', 'email', 'phone', 'grade', 'area_of_interest', 'status', 'created_at']
+                missing_fields = [field for field in required_fields if field not in lead]
+                if missing_fields:
+                    print(f"   ⚠️  Missing fields in lead: {missing_fields}")
+                else:
+                    print(f"   ✅ Lead structure looks good")
+        
+        # Test getting leads without token
+        success2, _ = self.run_test("Get Admin Leads (No Token)", "GET", "admin/leads", 401)
+        
+        # Test updating lead status (if we have leads)
+        success3 = True
+        if success1 and isinstance(response1, list) and len(response1) > 0:
+            lead_id = response1[0]['id']
+            update_data = {"status": "contacted"}
+            success3, _ = self.run_test(f"Update Lead Status (ID: {lead_id})", "PUT", f"admin/leads/{lead_id}/status", 200, update_data, headers)
+        
+        return success1 and success2 and success3
+
     def run_all_tests(self):
         """Run all backend API tests"""
         print("🚀 Starting Guru Vyas Academy Backend API Tests")
@@ -134,6 +218,12 @@ class GuruVyasAPITester:
         self.test_get_blogs()
         self.test_get_faculty()
         self.test_status_endpoints()
+        
+        # Test new features
+        self.test_get_testimonials()
+        admin_success, admin_token = self.test_admin_login()
+        if admin_success:
+            self.test_admin_leads_endpoints(admin_token)
 
         # Print summary
         print("\n" + "=" * 60)
