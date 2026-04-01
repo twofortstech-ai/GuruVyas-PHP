@@ -1,10 +1,8 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ArrowRight, Calendar, Clock, User } from 'lucide-react';
-import axios from 'axios';
 import { 
   FadeInWhenVisible, 
   StaggerContainer, 
@@ -12,29 +10,45 @@ import {
   ScaleOnHover,
   PageTransition
 } from '../components/animations/AnimationComponents';
-import { ImageCardSkeleton } from '../components/animations/SkeletonComponents';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Static blog data
+const blogs = [
+  {
+    id: "1",
+    title: "How to Ace Your 10th Board Exams",
+    slug: "ace-10th-board-exams",
+    excerpt: "Discover proven strategies and study techniques to excel in your CBSE/ICSE 10th board examinations.",
+    author: "Dr. Vyas",
+    category: "Study Tips",
+    image_url: "https://images.pexels.com/photos/18012463/pexels-photo-18012463.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    created_at: "2024-01-15",
+    read_time: "5 min read"
+  },
+  {
+    id: "2",
+    title: "Choosing Between Science and Commerce After 10th",
+    slug: "science-vs-commerce",
+    excerpt: "A comprehensive guide to help students make the right stream choice based on their interests and career goals.",
+    author: "Prof. Sharma",
+    category: "Career Guidance",
+    image_url: "https://images.pexels.com/photos/18012459/pexels-photo-18012459.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    created_at: "2024-01-20",
+    read_time: "7 min read"
+  },
+  {
+    id: "3",
+    title: "Effective Study Tips for Vashi Students",
+    slug: "study-tips-vashi-students",
+    excerpt: "Local insights and study strategies tailored for students in Navi Mumbai preparing for competitive exams.",
+    author: "Dr. Vyas",
+    category: "Study Tips",
+    image_url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=940&h=650&fit=crop",
+    created_at: "2024-02-01",
+    read_time: "4 min read"
+  }
+];
 
 export const Blog = () => {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const response = await axios.get(`${API}/blogs`);
-        setBlogs(response.data);
-      } catch (error) {
-        console.error('Error fetching blogs:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchBlogs();
-  }, []);
-
   return (
     <PageTransition>
       <div data-testid="blog-page">
@@ -83,91 +97,76 @@ export const Blog = () => {
               </div>
             </FadeInWhenVisible>
 
-            <AnimatePresence mode="wait">
-              {loading ? (
-                <motion.div 
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  {[1, 2, 3].map((i) => (
-                    <ImageCardSkeleton key={i} />
-                  ))}
-                </motion.div>
-              ) : (
-                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" staggerDelay={0.15}>
-                  {blogs.map((blog, index) => (
-                    <StaggerItem key={blog.id}>
-                      <motion.div
-                        whileHover={{ y: -10 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <Card 
-                          className="bg-white border border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:border-[#005EAA]/30 transition-all duration-300"
-                          data-testid={`blog-card-${index}`}
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" staggerDelay={0.15}>
+              {blogs.map((blog, index) => (
+                <StaggerItem key={blog.id}>
+                  <motion.div
+                    whileHover={{ y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card 
+                      className="bg-white border border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:border-[#005EAA]/30 transition-all duration-300"
+                      data-testid={`blog-card-${index}`}
+                    >
+                      <div className="relative h-48 overflow-hidden">
+                        <motion.img 
+                          src={blog.image_url} 
+                          alt={blog.title}
+                          className="w-full h-full object-cover"
+                          whileHover={{ scale: 1.1 }}
+                          transition={{ duration: 0.5 }}
+                        />
+                        <motion.div 
+                          className="absolute top-4 left-4"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.2 }}
                         >
-                          <div className="relative h-48 overflow-hidden">
-                            <motion.img 
-                              src={blog.image_url} 
-                              alt={blog.title}
-                              className="w-full h-full object-cover"
-                              whileHover={{ scale: 1.1 }}
-                              transition={{ duration: 0.5 }}
-                            />
-                            <motion.div 
-                              className="absolute top-4 left-4"
-                              initial={{ opacity: 0, x: -20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: 0.2 }}
-                            >
-                              <span className="bg-[#005EAA] text-white text-xs font-sans font-bold px-3 py-1 rounded-sm">
-                                {blog.category}
-                              </span>
-                            </motion.div>
-                          </div>
-                          
-                          <div className="p-6">
-                            <div className="flex items-center space-x-4 text-sm text-[#475569] mb-3">
-                              <span className="flex items-center space-x-1">
-                                <Calendar className="h-4 w-4" />
-                                <span className="font-sans">{blog.created_at}</span>
-                              </span>
-                              <span className="flex items-center space-x-1">
-                                <Clock className="h-4 w-4" />
-                                <span className="font-sans">{blog.read_time}</span>
-                              </span>
-                            </div>
-                            
-                            <h3 className="text-xl font-sans font-bold text-[#1A1A1A] mb-3 group-hover:text-[#005EAA] transition-colors">
-                              {blog.title}
-                            </h3>
-                            
-                            <p className="font-sans text-[#475569] mb-4 line-clamp-2">
-                              {blog.excerpt}
-                            </p>
-                            
-                            <div className="flex items-center justify-between">
-                              <span className="flex items-center space-x-2 text-sm text-[#475569]">
-                                <User className="h-4 w-4" />
-                                <span className="font-sans">{blog.author}</span>
-                              </span>
-                              <motion.span 
-                                className="text-[#005EAA] font-sans font-medium text-sm flex items-center space-x-1"
-                                whileHover={{ x: 5 }}
-                              >
-                                <span>Read More</span>
-                                <ArrowRight className="h-4 w-4" />
-                              </motion.span>
-                            </div>
-                          </div>
-                        </Card>
-                      </motion.div>
-                    </StaggerItem>
-                  ))}
-                </StaggerContainer>
-              )}
-            </AnimatePresence>
+                          <span className="bg-[#005EAA] text-white text-xs font-sans font-bold px-3 py-1 rounded-sm">
+                            {blog.category}
+                          </span>
+                        </motion.div>
+                      </div>
+                      
+                      <div className="p-6">
+                        <div className="flex items-center space-x-4 text-sm text-[#475569] mb-3">
+                          <span className="flex items-center space-x-1">
+                            <Calendar className="h-4 w-4" />
+                            <span className="font-sans">{blog.created_at}</span>
+                          </span>
+                          <span className="flex items-center space-x-1">
+                            <Clock className="h-4 w-4" />
+                            <span className="font-sans">{blog.read_time}</span>
+                          </span>
+                        </div>
+                        
+                        <h3 className="text-xl font-sans font-bold text-[#1A1A1A] mb-3 group-hover:text-[#005EAA] transition-colors">
+                          {blog.title}
+                        </h3>
+                        
+                        <p className="font-sans text-[#475569] mb-4 line-clamp-2">
+                          {blog.excerpt}
+                        </p>
+                        
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center space-x-2 text-sm text-[#475569]">
+                            <User className="h-4 w-4" />
+                            <span className="font-sans">{blog.author}</span>
+                          </span>
+                          <motion.span 
+                            className="text-[#005EAA] font-sans font-medium text-sm flex items-center space-x-1"
+                            whileHover={{ x: 5 }}
+                          >
+                            <span>Read More</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </motion.span>
+                        </div>
+                      </div>
+                    </Card>
+                  </motion.div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
           </div>
         </section>
 

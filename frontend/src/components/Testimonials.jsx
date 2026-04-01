@@ -1,31 +1,69 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from './ui/card';
 import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
-import axios from 'axios';
 import { FadeInWhenVisible, StaggerContainer, StaggerItem } from './animations/AnimationComponents';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Static testimonials data
+const testimonials = [
+  {
+    id: "1",
+    name: "Priya Sharma",
+    grade: "Class X - CBSE",
+    image_url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "Guru Vyas Academy transformed my understanding of Mathematics. I scored 95% in my boards thanks to the amazing faculty and their concept-focused teaching.",
+    year: "2024"
+  },
+  {
+    id: "2",
+    name: "Rahul Deshmukh",
+    grade: "Class XII - Science",
+    image_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "The Physics and Chemistry coaching here is exceptional. The teachers made complex topics simple and helped me crack JEE with a great score.",
+    year: "2023"
+  },
+  {
+    id: "3",
+    name: "Ananya Kulkarni",
+    grade: "B.Com - TY",
+    image_url: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "As a working student, I struggled with Accounts. The simplified notes and flexible timings at Guru Vyas Academy helped me excel in my degree exams.",
+    year: "2024"
+  },
+  {
+    id: "4",
+    name: "Vikram Patil",
+    grade: "NIOS - 12th",
+    image_url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "I had dropped out of regular school, but NIOS support at Guru Vyas gave me a second chance. Now I'm pursuing B.Sc with confidence!",
+    year: "2023"
+  },
+  {
+    id: "5",
+    name: "Sneha Joshi",
+    grade: "Class XI - Commerce",
+    image_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "The commerce faculty here explains concepts with real-world examples. My understanding of Economics and Accounts improved dramatically.",
+    year: "2024"
+  },
+  {
+    id: "6",
+    name: "Arjun Mehta",
+    grade: "Class IX - ICSE",
+    image_url: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop",
+    rating: 5,
+    text: "Small batch sizes mean teachers know each student personally. My weak areas got special attention and my grades improved significantly.",
+    year: "2024"
+  }
+];
 
 export const Testimonials = () => {
-  const [testimonials, setTestimonials] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      try {
-        const response = await axios.get(`${API}/testimonials`);
-        setTestimonials(response.data);
-      } catch (error) {
-        console.error('Error fetching testimonials:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTestimonials();
-  }, []);
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % Math.max(1, testimonials.length - 2));
@@ -36,37 +74,6 @@ export const Testimonials = () => {
   };
 
   const visibleTestimonials = testimonials.slice(currentIndex, currentIndex + 3);
-
-  if (loading) {
-    return (
-      <section className="py-20 sm:py-32 bg-[#F8FAFC]" data-testid="testimonials-loading">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <span className="font-sans text-sm tracking-[0.2em] uppercase font-bold text-[#005EAA] mb-4 block">
-              Student Testimonials
-            </span>
-            <h2 className="text-3xl sm:text-4xl tracking-tight font-bold text-[#1A1A1A]">
-              What Our Students Say
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className="bg-white border border-[#E2E8F0] p-6 animate-pulse">
-                <div className="flex items-center space-x-4 mb-4">
-                  <div className="w-14 h-14 rounded-full bg-gray-200"></div>
-                  <div className="flex-1">
-                    <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-16"></div>
-                  </div>
-                </div>
-                <div className="h-20 bg-gray-200 rounded"></div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="py-20 sm:py-32 bg-[#F8FAFC]" data-testid="testimonials-section">

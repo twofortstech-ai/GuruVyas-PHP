@@ -6,8 +6,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { MapPin, Phone, Mail, Clock, CheckCircle } from 'lucide-react';
-import axios from 'axios';
+import { MapPin, Phone, Mail, Clock, CheckCircle, Send } from 'lucide-react';
 import { 
   FadeInWhenVisible, 
   StaggerContainer, 
@@ -16,9 +15,6 @@ import {
   PageTransition,
   SlideIn
 } from '../components/animations/AnimationComponents';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
 
 const grades = [
   "Class VII", "Class VIII", "Class IX", "Class X",
@@ -39,24 +35,26 @@ export const Contact = () => {
   const [formData, setFormData] = useState({
     name: '', email: '', phone: '', grade: '', area_of_interest: '', message: '',
   });
-  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    try {
-      await axios.post(`${API}/contact`, formData);
-      setSubmitted(true);
-      setFormData({ name: '', email: '', phone: '', grade: '', area_of_interest: '', message: '' });
-    } catch (err) {
-      setError('Failed to submit form. Please try again or call us directly.');
-    } finally {
-      setLoading(false);
-    }
+    
+    // Create mailto link with form data
+    const subject = `New Enquiry from ${formData.name} - ${formData.grade}`;
+    const body = `
+Name: ${formData.name}
+Email: ${formData.email}
+Phone: ${formData.phone}
+Grade: ${formData.grade}
+Area of Interest: ${formData.area_of_interest}
+Message: ${formData.message || 'N/A'}
+    `.trim();
+    
+    const mailtoLink = `mailto:guruvyasacademy@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoLink;
+    
+    setSubmitted(true);
   };
 
   const handleChange = (e) => {
@@ -115,7 +113,7 @@ export const Contact = () => {
                     {[
                       { icon: MapPin, title: "Address", content: "B2-27/13, Juhu Nagar Rd, opposite Morden College, near Ganga Tower, Juhu Nagar, Sector-16, Vashi, Navi Mumbai, Maharashtra 400703" },
                       { icon: Phone, title: "Phone", content: "+91 8779606667", link: "tel:+918779606667" },
-                      { icon: Mail, title: "Email", content: "info@guruvyasacademy.com", link: "mailto:info@guruvyasacademy.com" },
+                      { icon: Mail, title: "Email", content: "guruvyasacademy@gmail.com", link: "mailto:guruvyasacademy@gmail.com" },
                       { icon: Clock, title: "Working Hours", content: "Monday - Saturday: 8:00 AM - 8:00 PM\nSunday: Closed" },
                     ].map((item, index) => (
                       <StaggerItem key={item.title}>
@@ -210,7 +208,7 @@ export const Contact = () => {
                         Thank You!
                       </h4>
                       <p className="font-sans text-[#475569] mb-6">
-                        Your enquiry has been submitted successfully. We'll contact you shortly.
+                        Your email client should have opened. Please send the email to complete your enquiry.
                       </p>
                       <Button onClick={() => setSubmitted(false)} className="bg-[#005EAA] text-white">
                         Submit Another Enquiry
@@ -267,20 +265,10 @@ export const Contact = () => {
                         <Textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder="Any specific questions or requirements?" rows={4} className="mt-2" data-testid="input-message" />
                       </motion.div>
 
-                      {error && (
-                        <motion.div 
-                          className="bg-red-50 text-red-600 p-4 rounded-sm font-sans text-sm" 
-                          data-testid="form-error"
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                        >
-                          {error}
-                        </motion.div>
-                      )}
-
                       <ScaleOnHover>
-                        <Button type="submit" className="w-full bg-[#005EAA] text-white font-sans font-semibold py-4 rounded-sm hover:bg-[#004B87] btn-glow transition-all duration-300" disabled={loading} data-testid="submit-btn">
-                          {loading ? 'Submitting...' : 'Book Free Demo Class'}
+                        <Button type="submit" className="w-full bg-[#005EAA] text-white font-sans font-semibold py-4 rounded-sm hover:bg-[#004B87] btn-glow transition-all duration-300" data-testid="submit-btn">
+                          <Send className="w-4 h-4 mr-2" />
+                          Send Enquiry via Email
                         </Button>
                       </ScaleOnHover>
 

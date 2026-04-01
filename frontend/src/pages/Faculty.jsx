@@ -1,35 +1,71 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Card } from '../components/ui/card';
-import axios from 'axios';
 import { 
   FadeInWhenVisible, 
   StaggerContainer, 
   StaggerItem,
   PageTransition
 } from '../components/animations/AnimationComponents';
-import { ProfileSkeleton } from '../components/animations/SkeletonComponents';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Static faculty data
+const faculty = [
+  {
+    id: "1",
+    name: "Dr. Ramesh Vyas",
+    designation: "Founder & Mathematics Expert",
+    specialization: "Mathematics (Class VII-XII)",
+    experience: "20+ Years",
+    image_url: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop",
+    education: "Ph.D. Mathematics, Mumbai University"
+  },
+  {
+    id: "2",
+    name: "Prof. Sunita Sharma",
+    designation: "Science Department Head",
+    specialization: "Physics & Chemistry",
+    experience: "15+ Years",
+    image_url: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop",
+    education: "M.Sc. Physics, IIT Bombay"
+  },
+  {
+    id: "3",
+    name: "Mr. Anil Kulkarni",
+    designation: "Commerce Faculty",
+    specialization: "Accounts & Economics",
+    experience: "12+ Years",
+    image_url: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop",
+    education: "M.Com, CA Inter"
+  },
+  {
+    id: "4",
+    name: "Ms. Priya Desai",
+    designation: "Biology Expert",
+    specialization: "Biology (XI-XII & NEET)",
+    experience: "10+ Years",
+    image_url: "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=400&fit=crop",
+    education: "M.Sc. Biotechnology"
+  },
+  {
+    id: "5",
+    name: "Mr. Vikram Joshi",
+    designation: "English & Communication",
+    specialization: "English Literature & Grammar",
+    experience: "8+ Years",
+    image_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
+    education: "M.A. English, Cambridge CELTA"
+  },
+  {
+    id: "6",
+    name: "Dr. Meera Patil",
+    designation: "NIOS Coordinator",
+    specialization: "Open Schooling & Flexible Education",
+    experience: "14+ Years",
+    image_url: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop",
+    education: "Ph.D. Education"
+  }
+];
 
 export const Faculty = () => {
-  const [faculty, setFaculty] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchFaculty = async () => {
-      try {
-        const response = await axios.get(`${API}/faculty`);
-        setFaculty(response.data);
-      } catch (error) {
-        console.error('Error fetching faculty:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchFaculty();
-  }, []);
 
   return (
     <PageTransition>
@@ -68,73 +104,58 @@ export const Faculty = () => {
         {/* Faculty Grid */}
         <section className="py-20 sm:py-32 bg-white" data-testid="faculty-grid">
           <div className="max-w-7xl mx-auto px-6">
-            <AnimatePresence mode="wait">
-              {loading ? (
-                <motion.div 
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <ProfileSkeleton key={i} />
-                  ))}
-                </motion.div>
-              ) : (
-                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" staggerDelay={0.1}>
-                  {faculty.map((member, index) => (
-                    <StaggerItem key={member.id}>
-                      <motion.div
-                        whileHover={{ y: -10 }}
-                        transition={{ duration: 0.3 }}
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" staggerDelay={0.1}>
+              {faculty.map((member, index) => (
+                <StaggerItem key={member.id}>
+                  <motion.div
+                    whileHover={{ y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card 
+                      className="bg-[#F8FAFC] border border-[#E2E8F0] p-8 text-center hover:shadow-xl hover:border-[#005EAA]/30 transition-all duration-300"
+                      data-testid={`faculty-card-${index}`}
+                    >
+                      <motion.div 
+                        className="relative mb-6"
+                        whileHover={{ scale: 1.05 }}
                       >
-                        <Card 
-                          className="bg-[#F8FAFC] border border-[#E2E8F0] p-8 text-center hover:shadow-xl hover:border-[#005EAA]/30 transition-all duration-300"
-                          data-testid={`faculty-card-${index}`}
+                        <img 
+                          src={member.image_url} 
+                          alt={member.name}
+                          className="w-32 h-32 rounded-full object-cover mx-auto border-4 border-[#005EAA]/20"
+                        />
+                        <motion.div 
+                          className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-[#005EAA] text-white px-4 py-1 rounded-full text-xs font-sans font-bold"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.2 + index * 0.1, type: 'spring' }}
                         >
-                          <motion.div 
-                            className="relative mb-6"
-                            whileHover={{ scale: 1.05 }}
-                          >
-                            <img 
-                              src={member.image_url} 
-                              alt={member.name}
-                              className="w-32 h-32 rounded-full object-cover mx-auto border-4 border-[#005EAA]/20"
-                            />
-                            <motion.div 
-                              className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-[#005EAA] text-white px-4 py-1 rounded-full text-xs font-sans font-bold"
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              transition={{ delay: 0.2 + index * 0.1, type: 'spring' }}
-                            >
-                              {member.experience}
-                            </motion.div>
-                          </motion.div>
-                          
-                          <h3 className="text-xl font-sans font-bold text-[#1A1A1A] mb-1">
-                            {member.name}
-                          </h3>
-                          <p className="text-sm font-sans font-medium text-[#005EAA] mb-3">
-                            {member.designation}
-                          </p>
-                          
-                          <div className="border-t border-[#E2E8F0] pt-4 mt-4">
-                            <p className="font-sans text-[#475569] text-sm mb-2">
-                              <strong className="text-[#1A1A1A]">Specialization:</strong><br />
-                              {member.specialization}
-                            </p>
-                            <p className="font-sans text-[#475569] text-sm">
-                              <strong className="text-[#1A1A1A]">Education:</strong><br />
-                              {member.education}
-                            </p>
-                          </div>
-                        </Card>
+                          {member.experience}
+                        </motion.div>
                       </motion.div>
-                    </StaggerItem>
-                  ))}
-                </StaggerContainer>
-              )}
-            </AnimatePresence>
+                      
+                      <h3 className="text-xl font-sans font-bold text-[#1A1A1A] mb-1">
+                        {member.name}
+                      </h3>
+                      <p className="text-sm font-sans font-medium text-[#005EAA] mb-3">
+                        {member.designation}
+                      </p>
+                      
+                      <div className="border-t border-[#E2E8F0] pt-4 mt-4">
+                        <p className="font-sans text-[#475569] text-sm mb-2">
+                          <strong className="text-[#1A1A1A]">Specialization:</strong><br />
+                          {member.specialization}
+                        </p>
+                        <p className="font-sans text-[#475569] text-sm">
+                          <strong className="text-[#1A1A1A]">Education:</strong><br />
+                          {member.education}
+                        </p>
+                      </div>
+                    </Card>
+                  </motion.div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
           </div>
         </section>
 
