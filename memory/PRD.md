@@ -55,10 +55,12 @@ Build a 10-page corporate website for Guru Vyas Academy - an educational coachin
 - Removed Admin dashboard and route
 - Removed axios dependency
 - All data hardcoded (faculty, blog, testimonials)
-- Contact form uses Google Sheets integration (with mailto: fallback)
+- Contact form POSTs to `contact-handler.php` (PHP on cPanel)
+  - Saves enquiries to `enquiries.csv`
+  - Sends email notification to guruvyasacademy@gmail.com
 - Production build generated: `/app/frontend/build/`
-- Zip file: `/app/frontend/guru-vyas-academy-static.zip` (~206KB)
-- Setup guide: `/app/frontend/GOOGLE_SHEETS_SETUP.md`
+- Zip file: `/app/frontend/guru-vyas-academy-static.zip` (~207KB)
+- Build includes: index.html, .htaccess, contact-handler.php, static/css, static/js
 
 ## cPanel Deployment Instructions
 1. Download the `build` folder contents (or the zip file)

@@ -16,12 +16,8 @@ import {
   SlideIn
 } from '../components/animations/AnimationComponents';
 
-// ============================================================
-// GOOGLE SHEETS INTEGRATION
-// Replace the URL below with your deployed Google Apps Script URL.
-// Follow the setup guide in GOOGLE_SHEETS_SETUP.md
-// ============================================================
-const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+// PHP contact handler — hosted alongside index.html on cPanel
+const CONTACT_HANDLER_URL = "/contact-handler.php";
 
 const grades = [
   "Class VII", "Class VIII", "Class IX", "Class X",
@@ -46,40 +42,33 @@ export const Contact = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const isGoogleSheetsConfigured = GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    if (isGoogleSheetsConfigured) {
-      try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            grade: formData.grade,
-            area_of_interest: formData.area_of_interest,
-            message: formData.message || 'N/A',
-            timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-          }),
-        });
+    try {
+      const response = await fetch(CONTACT_HANDLER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          grade: formData.grade,
+          area_of_interest: formData.area_of_interest,
+          message: formData.message || 'N/A',
+        }),
+      });
+      const result = await response.json();
+      if (result.status === 'success') {
         setSubmitted(true);
         setFormData({ name: '', email: '', phone: '', grade: '', area_of_interest: '', message: '' });
-      } catch {
-        setError('Something went wrong. Please try calling us directly.');
+      } else {
+        setError(result.message || 'Something went wrong. Please try calling us directly.');
       }
-    } else {
-      // Fallback: mailto link if Google Script URL not configured
-      const subject = `New Enquiry from ${formData.name} - ${formData.grade}`;
-      const body = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nGrade: ${formData.grade}\nArea of Interest: ${formData.area_of_interest}\nMessage: ${formData.message || 'N/A'}`;
-      window.location.href = `mailto:guruvyasacademy@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setSubmitted(true);
+    } catch {
+      setError('Could not submit the form. Please try calling us directly.');
     }
 
     setLoading(false);
@@ -236,9 +225,7 @@ export const Contact = () => {
                         Thank You!
                       </h4>
                       <p className="font-sans text-[#475569] mb-6">
-                        {isGoogleSheetsConfigured
-                          ? "Your enquiry has been submitted successfully. We'll get back to you within 24 hours."
-                          : "Your email client should have opened. Please send the email to complete your enquiry."}
+                        Your enquiry has been submitted successfully. We'll get back to you within 24 hours.
                       </p>
                       <Button onClick={() => { setSubmitted(false); setError(''); }} className="bg-[#005EAA] text-white">
                         Submit Another Enquiry
