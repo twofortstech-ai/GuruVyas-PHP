@@ -6,7 +6,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { MapPin, Phone, Mail, Clock, CheckCircle, Send } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, CheckCircle, Send, Loader2, AlertCircle } from 'lucide-react';
 import { 
   FadeInWhenVisible, 
   StaggerContainer, 
@@ -15,6 +15,13 @@ import {
   PageTransition,
   SlideIn
 } from '../components/animations/AnimationComponents';
+
+// ============================================================
+// GOOGLE SHEETS INTEGRATION
+// Replace the URL below with your deployed Google Apps Script URL.
+// Follow the setup guide in GOOGLE_SHEETS_SETUP.md
+// ============================================================
+const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
 
 const grades = [
   "Class VII", "Class VIII", "Class IX", "Class X",
@@ -36,25 +43,46 @@ export const Contact = () => {
     name: '', email: '', phone: '', grade: '', area_of_interest: '', message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const isGoogleSheetsConfigured = GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Create mailto link with form data
-    const subject = `New Enquiry from ${formData.name} - ${formData.grade}`;
-    const body = `
-Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
-Grade: ${formData.grade}
-Area of Interest: ${formData.area_of_interest}
-Message: ${formData.message || 'N/A'}
-    `.trim();
-    
-    const mailtoLink = `mailto:guruvyasacademy@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoLink;
-    
-    setSubmitted(true);
+    setError('');
+    setLoading(true);
+
+    if (isGoogleSheetsConfigured) {
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            grade: formData.grade,
+            area_of_interest: formData.area_of_interest,
+            message: formData.message || 'N/A',
+            timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+          }),
+        });
+        setSubmitted(true);
+        setFormData({ name: '', email: '', phone: '', grade: '', area_of_interest: '', message: '' });
+      } catch {
+        setError('Something went wrong. Please try calling us directly.');
+      }
+    } else {
+      // Fallback: mailto link if Google Script URL not configured
+      const subject = `New Enquiry from ${formData.name} - ${formData.grade}`;
+      const body = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nGrade: ${formData.grade}\nArea of Interest: ${formData.area_of_interest}\nMessage: ${formData.message || 'N/A'}`;
+      window.location.href = `mailto:guruvyasacademy@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setSubmitted(true);
+    }
+
+    setLoading(false);
   };
 
   const handleChange = (e) => {
@@ -208,9 +236,11 @@ Message: ${formData.message || 'N/A'}
                         Thank You!
                       </h4>
                       <p className="font-sans text-[#475569] mb-6">
-                        Your email client should have opened. Please send the email to complete your enquiry.
+                        {isGoogleSheetsConfigured
+                          ? "Your enquiry has been submitted successfully. We'll get back to you within 24 hours."
+                          : "Your email client should have opened. Please send the email to complete your enquiry."}
                       </p>
-                      <Button onClick={() => setSubmitted(false)} className="bg-[#005EAA] text-white">
+                      <Button onClick={() => { setSubmitted(false); setError(''); }} className="bg-[#005EAA] text-white">
                         Submit Another Enquiry
                       </Button>
                     </motion.div>
@@ -265,10 +295,36 @@ Message: ${formData.message || 'N/A'}
                         <Textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder="Any specific questions or requirements?" rows={4} className="mt-2" data-testid="input-message" />
                       </motion.div>
 
+                      {error && (
+                        <motion.div 
+                          className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-sm flex items-start space-x-3"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          data-testid="form-error"
+                        >
+                          <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                          <p className="font-sans text-sm">{error}</p>
+                        </motion.div>
+                      )}
+
                       <ScaleOnHover>
-                        <Button type="submit" className="w-full bg-[#005EAA] text-white font-sans font-semibold py-4 rounded-sm hover:bg-[#004B87] btn-glow transition-all duration-300" data-testid="submit-btn">
-                          <Send className="w-4 h-4 mr-2" />
-                          Send Enquiry via Email
+                        <Button 
+                          type="submit" 
+                          className="w-full bg-[#005EAA] text-white font-sans font-semibold py-4 rounded-sm hover:bg-[#004B87] btn-glow transition-all duration-300" 
+                          data-testid="submit-btn"
+                          disabled={loading}
+                        >
+                          {loading ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-4 h-4 mr-2" />
+                              Send Enquiry
+                            </>
+                          )}
                         </Button>
                       </ScaleOnHover>
 
